@@ -191,7 +191,7 @@ Deleting the resource group removes the policy assignment and budget scoped to i
 
 | # | Post | Thumbnail | Generic alternate |
 |---|---|---|---|
-| 1 | [Loom video](LOOM_URL) | `assets/thumbnails/png/post1-loom.png` | `assets/thumbnails/generic/png/g1-watch.png` |
+| 1 | [Loom video](https://www.loom.com/share/82986818a5974db2938ba4112df5047e) | `assets/thumbnails/png/post1-loom.png` | `assets/thumbnails/generic/png/g1-watch.png` |
 | 2 | GitHub repo | `assets/thumbnails/png/post2-github.png` | `assets/thumbnails/generic/png/g2-github.png` |
 | 3 | One thing I learned | `assets/thumbnails/png/post3-learned.png` | `assets/thumbnails/generic/png/g3-learned.png` |
 | 4 | What I'd do differently | `assets/thumbnails/png/post4-different.png` | `assets/thumbnails/generic/png/g4-different.png` |
