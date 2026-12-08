@@ -69,7 +69,7 @@ Budget scoped to $50/month against the lab resource group; the lab itself only p
 
 ## Quick Start
 
-**NOTE:** Swap the `<yourtenant>` and `<sub-id>` placeholders below for your real values before running (see the full SOP's "Before You Open VS Code" section for where to find them). On Windows, a literal `<...>` left in an `az` command breaks it with `The system cannot find the file specified`, since `cmd.exe` reads `<`/`>` as redirection even inside quotes.
+**NOTE:** Swap the `<yourtenant>` placeholder below for your real tenant domain before running (see the full SOP's "Before You Open VS Code" section for where to find it). On Windows, a literal `<...>` left in an `az` command breaks it with `The system cannot find the file specified`, since `cmd.exe` reads `<`/`>` as redirection even inside quotes. The password prompt uses `-MaskInput`, which needs PowerShell 7.1 or newer. If PowerShell says it does not recognize `-MaskInput`, you are in Windows PowerShell 5.1, so use a plain `Read-Host` with no flag. Do not use `-AsSecureString` here: `az` would receive the literal text `System.Security.SecureString` as the password.
 
 ```powershell
 # 0. Go to your cloned repo folder, then sign in to Azure (device code, no browser popup)
@@ -84,7 +84,7 @@ az account show --output table
 az group create --name $env:LAB_RESOURCE_GROUP --location $env:LAB_REGION
 
 # 3. Create the junior developer user (password collected interactively)
-$pw = Read-Host -AsSecureString "Set a password for the junior dev account"
+$pw = Read-Host -MaskInput "Set a password for the junior dev account"
 az ad user create --display-name $env:LAB_JUNIOR_DISPLAY `
   --user-principal-name "$($env:LAB_JUNIOR_UPN_NAME)@<yourtenant>.onmicrosoft.com" `
   --password $pw --output none
@@ -96,7 +96,7 @@ az role assignment create --assignee "$($env:LAB_JUNIOR_UPN_NAME)@<yourtenant>.o
 
 # 5. Assign the VM-size policy (Deny effect)
 az policy assignment create --name $env:LAB_POLICY_NAME `
-  --scope "/subscriptions/<sub-id>/resourceGroups/$($env:LAB_RESOURCE_GROUP)" `
+  --scope "/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$($env:LAB_RESOURCE_GROUP)" `
   --policy "cccc23c7-8427-4f53-ad12-b6a63eb452b3" `
   --params "{\"listOfAllowedSKUs\":{\"value\":[\"Standard_B1s\",\"Standard_B1ms\"]}}"
 
@@ -139,7 +139,7 @@ Expected: the Junior Developer listed with Reader at the resource-group scope, a
 **MFA enforced on first sign-in for the Junior Developer account - Protect function in action.**
 ![Junior Developer prompted to set up MFA](assets/screenshots/04-junior-dev-mfa-verification.png)
 
-**Policy proof: the Deny effect actually blocks an out-of-policy VM size.**
+**Creating a VM with Standard_D2s_v3 in the lab resource group fails validation. The Basics and Networking tabs show errors.**
 ![Validation failed creating a VM with Standard_D2s_v3](assets/screenshots/05-vm-policy-blocked-d2sv3.png)
 
 **Budget creation failed while signed in as the Reader-only test account, then succeeded once switched to the Admin account, with both alert thresholds confirmed.**

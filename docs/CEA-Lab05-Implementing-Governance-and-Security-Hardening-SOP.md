@@ -16,7 +16,7 @@ You will work mostly in the Azure portal for this lab, with the CLI available as
 
 **Open the built-in terminal in VS Code:** top menu **Terminal**, then **New Terminal**, or press **Ctrl+`** (the backtick key, usually just above Tab). Every command in this lab runs in that terminal.
 
-**NOTE:** This SOP uses angle bracket placeholders like `<yourtenant>` and `<sub-id>` in a few CLI commands. Those are not literal text, swap in your real value before you run the command.
+**NOTE:** This SOP uses an angle bracket placeholder, `<yourtenant>`, in a few CLI commands. Those are not literal text, swap in your real value before you run the command.
 - Tenant domain: Azure Portal, **Microsoft Entra ID**, **Overview**, "Primary domain" (or from the CLI: `az ad signed-in-user show --query userPrincipalName -o tsv`, then take the part after the `@`).
 - Subscription ID: `az account show --query id -o tsv`, or Portal, **Subscriptions**.
 
@@ -118,12 +118,14 @@ Expected: the resource group listed with `ProvisioningState: Succeeded`.
 Click the repo folder in the Explorer sidebar if you need to open `set-vars.ps1` again to check a value, then run:
 
 ```powershell
-$pw = Read-Host -AsSecureString "Set a password for the junior dev account"
+$pw = Read-Host -MaskInput "Set a password for the junior dev account"
 az ad user create --display-name $env:LAB_JUNIOR_DISPLAY `
 --user-principal-name "$($env:LAB_JUNIOR_UPN_NAME)@<yourtenant>.onmicrosoft.com" `
 --password $pw --output none
 Remove-Variable pw
 ```
+
+**FIXED:** The earlier version used `Read-Host -AsSecureString`. `az` is an external program, so PowerShell handed it the literal text `System.Security.SecureString` instead of the password you typed, so the new user would get a password nobody chose.  The prompt now uses `-MaskInput`, which needs PowerShell 7.1 or newer. If PowerShell says it does not recognize `-MaskInput`, you are in Windows PowerShell 5.1, so use a plain `Read-Host` with no flag. Do not use `-AsSecureString` here: `az` would receive the literal text `System.Security.SecureString` as the password.
 
 **Verify:**
 ```powershell
@@ -207,7 +209,7 @@ Expected: Junior Developer listed with the Reader role, scoped to `rg-lab05-gov-
 **CLI path:**
 ```powershell
 az policy assignment create --name $env:LAB_POLICY_NAME `
---scope "/subscriptions/<sub-id>/resourceGroups/$($env:LAB_RESOURCE_GROUP)" `
+--scope "/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$($env:LAB_RESOURCE_GROUP)" `
 --policy "cccc23c7-8427-4f53-ad12-b6a63eb452b3" `
 --params "{\"listOfAllowedSKUs\":{\"value\":[\"Standard_B1s\",\"Standard_B1ms\"]}}"
 ```

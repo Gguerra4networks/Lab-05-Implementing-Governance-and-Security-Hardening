@@ -40,3 +40,10 @@ desktop.ini
 # Backup files
 *.bak
 *.tmp
+
+# Local working files, not part of the repo
+*.mp4
+*.zip
+/*.docx
+/g?-*.png
+/screenshots/
